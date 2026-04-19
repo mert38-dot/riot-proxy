@@ -5,17 +5,15 @@ export default async function handler(req, res) {
 
   if (req.method === 'OPTIONS') return res.status(200).end();
 
-  const { url } = req.query;
+  const { url, apikey } = req.query;
   if (!url) return res.status(400).json({ error: 'url param required' });
 
-  const apiKey = req.headers['x-riot-token'];
-  if (!apiKey) return res.status(401).json({ error: 'API key required' });
+  const apiKey = req.headers['x-riot-token'] || apikey || '';
+  if (!apiKey || !apiKey.startsWith('RGAPI-')) {
+    return res.status(401).json({ error: 'Valid API key required (RGAPI-...)' });
+  }
 
-  // Only allow Riot API domains
-  const allowed = [
-    'api.riotgames.com',
-    'ddragon.leagueoflegends.com'
-  ];
+  const allowed = ['api.riotgames.com', 'ddragon.leagueoflegends.com'];
   let targetUrl;
   try {
     targetUrl = decodeURIComponent(url);
@@ -29,12 +27,8 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(targetUrl, {
-      headers: {
-        'X-Riot-Token': apiKey,
-        'Accept': 'application/json'
-      }
+      headers: { 'X-Riot-Token': apiKey, 'Accept': 'application/json' }
     });
-
     const data = await response.json();
     res.status(response.status).json(data);
   } catch (err) {
