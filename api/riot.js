@@ -13,8 +13,7 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Valid API key required (RGAPI-...)' });
   }
 
-  const allowed = ['api.riotgames.com', 'ddragon.leagueoflegends.com'];
-  let targetUrl;
+const allowed = ['riotgames.com', 'ddragon.leagueoflegends.com'];  let targetUrl;
   try {
     targetUrl = decodeURIComponent(url);
     const parsed = new URL(targetUrl);
